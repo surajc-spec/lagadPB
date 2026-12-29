@@ -113,7 +113,6 @@ export default function Hero() {
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-muted">*per 100g</p>
         </div>
 
         {/* RIGHT: jar + switcher */}
@@ -143,10 +142,10 @@ export default function Hero() {
 
             <div className="absolute bottom-[14%] right-2 md:right-0 z-20 animate-[floaty_4s_ease-in-out_infinite_1.5s] rounded-2xl bg-ink px-3.5 py-2 text-white shadow-lg motion-reduce:animate-none">
               <p className="font-heading text-sm md:text-lg leading-none">
-                {discount ? `${discount}% off` : 'Free delivery'}
+                {discount ? `${discount}% off` : 'Save ₹189'}
               </p>
               <p className="text-[11px] md:text-xs text-white/70">
-                {discount ? `MRP ${inr(shown.mrp)}` : 'on every order'}
+                {discount ? `MRP ${inr(shown.mrp)}` : 'on the 1kg jar'}
               </p>
             </div>
           </div>
