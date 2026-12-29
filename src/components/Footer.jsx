@@ -39,6 +39,14 @@ export default function Footer() {
           <span>Redesign concept by Suraj Chougule</span>
           <div className="flex items-center gap-5">
             <a
+              href="https://instagram.com/iam_surajsc"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-white underline underline-offset-4"
+            >
+              Instagram (@iam_surajsc)
+            </a>
+            <a
               href="https://github.com"
               target="_blank"
               rel="noreferrer"
