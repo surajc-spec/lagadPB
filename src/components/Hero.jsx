@@ -1,218 +1,158 @@
 // src/components/Hero.jsx
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
+import { products } from '../data/products'
 
-const slides = [
-  {
-    image: '/images/hero.jpg',
-    alt: 'Peanut butter and chocolate swirl on a mustard plate',
-    eyebrow: 'High Protein Peanut Butter',
-    title: "Flavour you'll crave.",
-    highlight: "Protein you'll feel.",
-    sub: 'Indian dessert flavours, 79% roasted peanuts, zero palm oil. Made in Pune.',
-    buttons: [
-      { label: 'Shop Now', to: '/#shop', primary: true },
-      { label: "Why Lagad's", to: '/#why' },
-    ],
-  },
-  {
-    image: '/images/hero-gym.jpg',
-    alt: 'Man spreading peanut butter on toast after a workout',
-    eyebrow: 'Post-workout fuel',
-    title: 'Your gym toast',
-    highlight: 'just got an upgrade.',
-    sub: 'Up to 23g protein per 100g in every spoon.',
-    buttons: [
-      { label: 'Shop Dark Chocolate Crispy', to: '/product/dark-chocolate-crispy', primary: true },
-    ],
-  },
-  {
-    image: '/images/hero-friends.jpg',
-    alt: 'Two friends sharing peanut butter, a shake and oats',
-    eyebrow: 'Made for sharing',
+const inr = (n) => '₹' + n.toLocaleString('en-IN')
+
+// hero-only content per flavour, keyed by product id
+const heroContent = {
+  mawa: {
+    cutout: '/images/mawa-cut.png',
+    blob: 'bg-[#f7d79b]',
+    eyebrow: 'Bestseller',
     title: 'Mithai taste.',
-    highlight: 'Zero guilt.',
-    sub: 'Mawa Malai Creamy: the flavour you grew up with, now high protein.',
-    buttons: [
-      { label: 'Shop Mawa Malai', to: '/product/mawa-malai-creamy', primary: true },
-    ],
+    highlight: 'Gym-level protein.',
+    sub: 'Creamy peanut butter with the flavour of mawa and malai. 79% roasted peanuts, zero palm oil. Made in Pune.',
   },
+  choco: {
+    cutout: '/images/choco-cut.png',
+    blob: 'bg-[#e9c3a0]',
+    eyebrow: 'Fan favourite',
+    title: 'Crunchy chocolate.',
+    highlight: 'Serious protein.',
+    sub: 'Dark chocolate peanut butter with a crispy crunch. 79% roasted peanuts, zero palm oil. Made in Pune.',
+  },
+}
+
+const badges = [
+  { label: '23g protein*', icon: 'M13 2 3 14h9l-1 8 10-12h-9z' },
+  { label: 'No palm oil', icon: 'M12 2C7 8 5 12 5 15a7 7 0 0 0 14 0c0-3-2-7-7-13z' },
+  { label: 'No preservatives', icon: 'M20 6 9 17l-5-5' },
 ]
 
-const Arrow = ({ dir }) => (
-  <svg
-    viewBox="0 0 24 24"
-    className="h-5 w-5"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.4"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d={dir === 'left' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'} />
-  </svg>
-)
-
 export default function Hero() {
-  const [current, setCurrent] = useState(0)
-  const [paused, setPaused] = useState(false)
-  const touchStart = useRef({ x: 0, y: 0 })
-  const n = slides.length
-
-  const go = (i) => setCurrent((i + n) % n)
-
-  // autoplay every 5s, stops while paused or if the user prefers reduced motion
-  useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (paused || reduce) return
-    const timer = setInterval(() => setCurrent((c) => (c + 1) % n), 5000)
-    return () => clearInterval(timer) // restarting on each change resets the 5s after a click
-  }, [paused, current, n])
-
-  const onTouchStart = (e) => {
-    setPaused(true)
-    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }
-  }
-  const onTouchEnd = (e) => {
-    const dx = e.changedTouches[0].clientX - touchStart.current.x
-    const dy = e.changedTouches[0].clientY - touchStart.current.y
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2)
-      go(dx < 0 ? current + 1 : current - 1)
-    setTimeout(() => setPaused(false), 6000)
-  }
-  const onKeyDown = (e) => {
-    if (e.key === 'ArrowLeft') go(current - 1)
-    if (e.key === 'ArrowRight') go(current + 1)
-  }
+  const [activeId, setActiveId] = useState('mawa')
+  const product = products.find((p) => p.id === activeId)
+  const hero = heroContent[activeId]
+  const big = product.sizes['1kg']
 
   return (
-    <section
-      aria-roledescription="carousel"
-      aria-label="Featured"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPaused(false)}
-      onTouchStart={onTouchStart}
-      onTouchEnd={onTouchEnd}
-      onKeyDown={onKeyDown}
-      className="relative flex min-h-[min(86vh,720px)] items-end overflow-hidden bg-[#0a2b2d] text-white md:items-center"
-    >
-      {/* background photos: crossfade + slow zoom */}
-      <div className="absolute inset-0">
-        {slides.map((s, i) => (
-          <img
-            key={s.image}
-            src={s.image}
-            alt={s.alt}
-            loading={i === 0 ? 'eager' : 'lazy'}
-            className={`absolute inset-0 h-full w-full object-cover object-[65%_top] transition-opacity duration-[1200ms] md:object-[70%_center] ${
-              i === current
-                ? 'opacity-100 animate-[kenburns_7s_ease-out_forwards] motion-reduce:animate-none'
-                : 'opacity-0'
-            }`}
-          />
-        ))}
-      </div>
+    <section className="relative overflow-hidden bg-cream">
+      <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-12 md:min-h-[min(86vh,720px)] md:grid-cols-2 md:py-16">
+        {/* LEFT: copy */}
+        <div key={activeId} className="order-2 animate-[heroIn_.5s_ease-out] md:order-1">
+          <span className="inline-block rounded-full bg-ink px-3 py-1 text-xs font-bold uppercase tracking-[.12em] text-white">
+            {hero.eyebrow}
+          </span>
+          <h1 className="mt-4 font-heading text-[clamp(40px,7vw,68px)] font-extrabold leading-[1.02] text-ink">
+            {hero.title} <span className="text-brand-dark">{hero.highlight}</span>
+          </h1>
+          <p className="mt-4 max-w-[46ch] text-lg text-muted">{hero.sub}</p>
 
-      {/* teal overlay: vertical on mobile, left-to-right on desktop */}
-      <div className="absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgba(15,62,65,.35)_0%,rgba(15,62,65,.85)_38%,rgba(10,43,45,.97)_68%)] md:bg-[linear-gradient(90deg,rgba(15,62,65,.92)_0%,rgba(15,62,65,.74)_42%,rgba(15,62,65,.08)_75%)]" />
-
-      <div className="relative z-[2] mx-auto w-full max-w-6xl px-5">
-        <div className="max-w-[620px] pb-10 pt-[200px] md:py-[72px]">
-          {/* all slides sit in the same grid cell so they overlap and fade */}
-          <div className="grid">
-            {slides.map((s, i) => {
-              const active = i === current
-              const Heading = i === 0 ? 'h1' : 'h2'
-              return (
-                <div
-                  key={s.title}
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={`${i + 1} of ${n}`}
-                  aria-hidden={!active}
-                  className={`[grid-area:1/1] transition-all duration-700 ${
-                    active
-                      ? 'visible translate-y-0 opacity-100 delay-150'
-                      : 'invisible translate-y-2.5 opacity-0'
-                  }`}
-                >
-                  <p className="mb-3 text-sm font-bold uppercase tracking-[.12em] text-peach">
-                    {s.eyebrow}
-                  </p>
-                  <Heading className="mb-[18px] font-heading text-[clamp(40px,8vw,68px)] font-extrabold leading-[1.02] text-white [text-shadow:0_2px_16px_rgba(0,0,0,.35)] md:[text-shadow:none]">
-                    {s.title} <span className="text-peach">{s.highlight}</span>
-                  </Heading>
-                  <p className="mb-7 max-w-[46ch] text-[17px] opacity-90">{s.sub}</p>
-                  <div className="mb-7 flex flex-wrap gap-3.5">
-                    {s.buttons.map((b) => (
-                      <Link
-                        key={b.label}
-                        to={b.to}
-                        tabIndex={active ? 0 : -1}
-                        className={
-                          b.primary
-                            ? 'inline-flex min-h-12 items-center rounded-full bg-brand px-[26px] font-bold text-ink shadow-[0_6px_0_#c75400] transition hover:-translate-y-0.5 hover:bg-brand-dark hover:text-white hover:shadow-[0_8px_0_#9e4300] active:translate-y-[3px] active:shadow-[0_3px_0_#9e4300]'
-                            : 'inline-flex min-h-12 items-center rounded-full border-2 border-white/80 px-[26px] font-bold text-white transition hover:bg-white hover:text-ink'
-                        }
-                      >
-                        {b.label}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )
-            })}
+          {/* price */}
+          <div className="mt-6 flex items-baseline gap-3">
+            <span className="font-heading text-4xl text-ink">{inr(big.price)}</span>
+            <s className="text-muted">MRP {inr(big.mrp)}</s>
+            <span className="text-sm text-muted">1kg · free delivery</span>
           </div>
 
-          {/* trust badges */}
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-            {['23g protein*', 'No palm oil', 'No preservatives'].map((t) => (
-              <li key={t}>
-                <span className="mr-1.5 font-bold text-peach">✓</span>
-                {t}
+          {/* CTAs */}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              to={`/product/${product.slug}`}
+              className="inline-flex min-h-12 items-center rounded-full bg-brand px-7 font-bold text-ink shadow-[0_6px_0_#c75400] transition hover:-translate-y-0.5 hover:bg-brand-dark hover:text-white active:translate-y-[3px] active:shadow-[0_3px_0_#9e4300]"
+            >
+              Shop {product.name.split(' ').slice(0, 2).join(' ')}
+            </Link>
+            <Link
+              to="/#shop"
+              className="inline-flex min-h-12 items-center rounded-full border-2 border-ink px-7 font-bold text-ink transition hover:bg-ink hover:text-white"
+            >
+              Compare flavours
+            </Link>
+          </div>
+
+          {/* badges */}
+          <ul className="mt-7 flex flex-wrap gap-2">
+            {badges.map((b) => (
+              <li
+                key={b.label}
+                className="flex items-center gap-2 rounded-full border border-ink/15 bg-white/70 px-3 py-1.5 text-sm font-medium text-ink"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4 text-brand-dark"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d={b.icon} />
+                </svg>
+                {b.label}
               </li>
             ))}
           </ul>
-          <p className="mt-2.5 text-xs opacity-70">*per 100g</p>
+          <p className="mt-2 text-xs text-muted">*per 100g</p>
+        </div>
 
-          {/* arrows + dots */}
-          <div className="mt-[22px] flex items-center gap-2.5">
-            <button
-              type="button"
-              aria-label="Previous slide"
-              onClick={() => go(current - 1)}
-              className="grid h-11 w-11 place-items-center rounded-full border-2 border-white/70 bg-[#0a2b2d]/35 transition hover:bg-white hover:text-ink cursor-pointer"
-            >
-              <Arrow dir="left" />
-            </button>
-            <div className="flex gap-0.5">
-              {slides.map((_, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  aria-label={`Show slide ${i + 1}`}
-                  aria-current={i === current}
-                  onClick={() => go(i)}
-                  className="grid h-11 w-11 place-items-center cursor-pointer"
-                >
-                  <span
-                    className={`block h-2.5 rounded-full transition-all duration-300 ${
-                      i === current ? 'w-7 bg-brand' : 'w-2.5 bg-white/50'
-                    }`}
-                  />
-                </button>
-              ))}
+        {/* RIGHT: jar + switcher */}
+        <div className="order-1 flex flex-col items-center md:order-2">
+          <div className="relative grid aspect-square w-full max-w-[460px] place-items-center">
+            {/* colour blob behind the jar */}
+            <div
+              className={`absolute inset-[8%] rounded-full transition-colors duration-500 ${hero.blob}`}
+            />
+
+            <img
+              key={hero.cutout}
+              src={hero.cutout}
+              alt={`${product.name} jar`}
+              className="relative z-10 w-[72%] animate-[heroIn_.6s_ease-out] drop-shadow-[0_30px_40px_rgba(15,62,65,.25)]"
+            />
+
+            {/* floating stat chips */}
+            <div className="absolute left-0 top-[14%] z-20 animate-[floaty_4s_ease-in-out_infinite] rounded-2xl bg-white px-4 py-2 shadow-lg motion-reduce:animate-none">
+              <p className="font-heading text-2xl leading-none text-ink">23g</p>
+              <p className="text-xs text-muted">protein / 100g</p>
             </div>
-            <button
-              type="button"
-              aria-label="Next slide"
-              onClick={() => go(current + 1)}
-              className="grid h-11 w-11 place-items-center rounded-full border-2 border-white/70 bg-[#0a2b2d]/35 transition hover:bg-white hover:text-ink cursor-pointer"
-            >
-              <Arrow dir="right" />
-            </button>
+
+            <div className="absolute bottom-[14%] right-0 z-20 animate-[floaty_4s_ease-in-out_infinite_1.5s] rounded-2xl bg-ink px-4 py-2 text-white shadow-lg motion-reduce:animate-none">
+              <p className="font-heading text-lg leading-none">0% palm oil</p>
+              <p className="text-xs text-white/70">79% roasted peanuts</p>
+            </div>
+          </div>
+
+          {/* flavour switcher */}
+          <div
+            role="group"
+            aria-label="Choose flavour"
+            className="mt-4 flex flex-wrap justify-center gap-2 rounded-full bg-white p-1.5 shadow-sm"
+          >
+            {products.map((p) => {
+              const active = p.id === activeId
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setActiveId(p.id)}
+                  aria-pressed={active}
+                  className={`flex items-center gap-2 rounded-full py-1.5 pl-1.5 pr-4 text-sm font-medium transition cursor-pointer ${
+                    active ? 'bg-ink text-white' : 'text-ink hover:bg-cream'
+                  }`}
+                >
+                  <img
+                    src={heroContent[p.id].cutout}
+                    alt=""
+                    className="h-9 w-9 rounded-full bg-cream object-contain p-0.5"
+                  />
+                  {p.name}
+                </button>
+              )
+            })}
           </div>
         </div>
       </div>

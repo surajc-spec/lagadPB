@@ -19,6 +19,9 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-black/10 bg-[#fffdf9]/95 backdrop-blur">
+      <div className="bg-ink text-peach text-xs text-center py-2 px-4 font-medium tracking-wide">
+        Free delivery on every order · Made in Pune
+      </div>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
         <Link to="/" className="flex items-center gap-2.5 shrink-0">
           <img

@@ -6,7 +6,11 @@ export const products = [
     name: 'Mawa Malai Creamy',
     tagline: 'Your favourite mithai, in a spoon.',
     image: '/images/mawa-jar.jpg',
-    gallery: ['/images/mawa-jar.jpg', '/images/pb-toast.jpg'],
+    gallery: [
+      '/images/mawa-jar.jpg',
+      '/images/2M-FBv9gFYQ.jpg',
+      '/images/5M-QalWvcbK.jpg',
+    ],
     description:
       'The taste of mawa and malai, in a creamy high-protein peanut butter. Spread it on toast, blend it into a shake, or eat it off the spoon.',
     highlights: [
@@ -27,7 +31,13 @@ export const products = [
     name: 'Dark Chocolate Crispy',
     tagline: 'Crunchy chocolate. Serious protein.',
     image: '/images/choco-jar.jpg',
-    gallery: ['/images/choco-jar.jpg', '/images/hero-gym.jpg'],
+    gallery: [
+      '/images/choco-jar.jpg',
+      '/images/2C-BOpcPfQd.jpg',
+      '/images/3C-Dqu2xo_g.jpg',
+      '/images/4C-8dhwVhv8.jpg',
+      '/images/5C-vaRiwhge.jpg',
+    ],
     description:
       'Slow-roasted peanuts blended with rich dark cocoa and crispy crunch bits. Zero palm oil, zero artificial aftertaste, and serious protein in every spoon.',
     highlights: [
