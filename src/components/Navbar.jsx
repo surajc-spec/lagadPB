@@ -23,15 +23,12 @@ export default function Navbar() {
         Free delivery on every order · Made in Pune
       </div>
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-        <Link to="/" className="flex items-center gap-2.5 shrink-0">
+        <Link to="/" aria-label="Lagad's Nutrition home" className="shrink-0">
           <img
             src="/images/lagad-logo.png"
             alt="Lagad's Nutrition"
-            className="h-9 sm:h-10 w-auto object-contain"
+            className="h-11 w-auto object-contain"
           />
-          <span className="font-heading text-2xl font-extrabold text-ink">
-            Lagad&apos;s<span className="text-brand">.</span>
-          </span>
         </Link>
 
         {/* desktop links */}
